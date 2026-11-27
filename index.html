@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MALBOSI — Wear the Story | ملبوسي</title>
+<!-- Favicon — Inline SVG (MALBOSI monogram) -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%230A0A0A'/%3E%3Ctext x='50' y='50' font-family='Georgia,serif' font-size='62' font-weight='600' fill='%23C8A96A' text-anchor='middle' dominant-baseline='central' letter-spacing='-2'%3EM%3C/text%3E%3C/svg%3E" />
+  <!-- Fonts (English + Arabic) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=Cairo:wght@300;400;500;600;700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bone: '#FAF9F6', ink: '#0A0A0A', gold: '#C8A96A',
+            blush:'#E8CFC2', sage: '#A8B5A0', muted:'#6B6B6B',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'serif'],
+            sans:  ['Inter', 'sans-serif'],
+            ar:    ['Tajawal', '"Cairo"', 'sans-serif'],
+            arSerif:['"Cairo"', 'sans-serif'],
+          },
+          keyframes: {
+            fadeUp:    { '0%': { opacity:0, transform:'translateY(30px)' }, '100%': { opacity:1, transform:'translateY(0)' } },
+            fadeIn:    { '0%': { opacity:0 }, '100%': { opacity:1 } },
+            marquee:   { '0%': { transform:'translateX(0)' }, '100%': { transform:'translateX(-50%)' } },
+            bounceSlow:{ '0%,100%': { transform:'translateY(0)' }, '50%': { transform:'translateY(8px)' } },
+            float:     { '0%,100%': { transform:'translateY(0)' }, '50%': { transform:'translateY(-15px)' } },
+            wiggle:    { '0%,100%': { transform:'rotate(-2deg)' }, '50%': { transform:'rotate(2deg)' } },
+          },
+          animation: {
+            fadeUp:'fadeUp .9s ease-out forwards',
+            fadeIn:'fadeIn .5s ease-out forwards',
+            marquee:'marquee 35s linear infinite',
+            bounceSlow:'bounceSlow 2s infinite',
+            float:'float 6s ease-in-out infinite',
+            wiggle:'wiggle 3s ease-in-out infinite',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .reveal { opacity: 0; transform: translateY(30px); transition: opacity .9s ease, transform .9s ease; }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+
+    .product-img { transition: opacity .5s ease, transform .7s ease; }
+    .product-card:hover .img-primary { opacity: 0; }
+    .product-card:hover .img-secondary { opacity: 1; }
+    .product-card:hover .img-primary, .product-card:hover .img-secondary { transform: scale(1.05); }
+    .img-secondary { opacity: 0; }
+
+    #cartDrawer { transition: transform .45s cubic-bezier(.4,0,.2,1); }
+    #cartDrawer.open { transform: translateX(0); }
+
+    /* ============ ARABIC RTL STYLES ============ */
+    html[dir="rtl"] body {
+      font-family: 'Tajawal', 'Cairo', sans-serif;
+    }
+    html[dir="rtl"] .font-serif {
+      font-family: 'Cairo', 'Tajawal', sans-serif !important;
+      letter-spacing: 0 !important;
+    }
+    /* Fix drawer slide direction in RTL */
+    html[dir="rtl"] #cartDrawer {
+      right: auto; left: 0;
+      transform: translateX(-100%);
+    }
+    html[dir="rtl"] #cartDrawer.open {
+      transform: translateX(0);
+    }
+    /* Fix mobile menu direction in RTL */
+    html[dir="rtl"] #mobileMenu {
+      transform: translateX(-100%);
+    }
+    html[dir="rtl"] #mobileMenu:not(.translate-x-full) {
+      transform: translateX(0);
+    }
+    /* Flip arrow icons in RTL */
+    html[dir="rtl"] .arrow-flip { transform: scaleX(-1); }
+    /* Fix hero grid order in RTL */
+    html[dir="rtl"] #hero > div:first-child { order: 2; }
+    html[dir="rtl"] #hero > div:nth-child(2) { order: 1; }
+    @media (min-width: 1024px) {
+      html[dir="rtl"] #hero > div:first-child { order: 1; }
+      html[dir="rtl"] #hero > div:nth-child(2) { order: 2; }
+    }
+    /* Cart drawer badge flips */
+    html[dir="rtl"] #cartCount,
+    html[dir="rtl"] #wishCount {
+      right: auto; left: -0.375rem;
+    }
+    /* Marquee direction flips */
+    html[dir="rtl"] .animate-marquee {
+      animation-direction: reverse;
+    }
+
+    /* ============ HANGER LOADER ============ */
+    #loader {
+      position: fixed; inset: 0; z-index: 9999;
+      background: #FAF9F6;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      transition: opacity .6s ease, visibility .6s ease;
+    }
+    #loader.hide { opacity: 0; visibility: hidden; }
+    .hanger-wrap { position: relative; width: 200px; height: 180px; display: flex; justify-content: center; align-items: flex-start; animation: hangerSwing 2.2s ease-in-out infinite; transform-origin: 50% 0%; }
+    @keyframes hangerSwing { 0%,100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+    .hanger-hook { width: 38px; height: 38px; border: 4px solid #0A0A0A; border-bottom: none; border-radius: 50% 50% 0 0 / 100% 100% 0 0; border-top-left-radius: 50%; border-top-right-radius: 50%; position: relative; }
+    .hanger-hook::after { content: ''; position: absolute; bottom: -14px; left: 50%; transform: translateX(-50%); width: 4px; height: 18px; background: #0A0A0A; }
+    .hanger-bar { position: absolute; top: 54px; left: 50%; transform: translateX(-50%); width: 140px; height: 4px; background: #0A0A0A; border-radius: 4px; }
+    .hanger-bar::before, .hanger-bar::after { content: ''; position: absolute; top: 4px; width: 4px; height: 46px; background: #0A0A0A; }
+    .hanger-bar::before { left: 0; transform-origin: top; transform: rotate(-14deg); }
+    .hanger-bar::after { right: 0; transform-origin: top; transform: rotate(14deg); }
+    .hanger-shirt { position: absolute; top: 100px; left: 50%; transform: translateX(-50%); width: 80px; height: 60px; background: linear-gradient(180deg, #C8A96A 0%, #b69659 100%); border-radius: 4px; animation: shirtFloat 2.2s ease-in-out infinite; box-shadow: 0 10px 30px rgba(200,169,106,.35); }
+    .hanger-shirt::before { content: ''; position: absolute; top: -8px; left: 50%; transform: translateX(-50%); width: 40px; height: 12px; background: #C8A96A; border-radius: 50%; }
+    @keyframes shirtFloat { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-3px); } }
+    .loader-text { margin-top: 60px; font-family: 'Playfair Display', serif; font-size: 32px; letter-spacing: .5em; color: #0A0A0A; padding-left: .5em; animation: textPulse 2s ease-in-out infinite; }
+    @keyframes textPulse { 0%,100% { opacity: .6; } 50% { opacity: 1; } }
+    .loader-sub { margin-top: 14px; font-size: 10px; letter-spacing: .4em; text-transform: uppercase; color: #6B6B6B; }
+    .loader-bar { margin-top: 30px; width: 180px; height: 2px; background: rgba(10,10,10,.1); overflow: hidden; border-radius: 2px; }
+    .loader-bar::after { content: ''; display: block; height: 100%; width: 40%; background: #C8A96A; animation: loading 1.4s ease-in-out infinite; }
+    @keyframes loading { 0% { transform: translateX(-100%); } 100% { transform: translateX(350%); } }
+
+    /* Cursor */
+    @media (hover:hover) and (pointer:fine) {
+      .cursor-dot { position: fixed; width: 8px; height: 8px; background: #0A0A0A; border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%, -50%); transition: transform .15s ease, width .25s ease, height .25s ease; mix-blend-mode: difference; }
+      .cursor-ring { position: fixed; width: 34px; height: 34px; border: 1.5px solid #0A0A0A; border-radius: 50%; pointer-events: none; z-index: 9997; transform: translate(-50%, -50%); transition: transform .18s ease, width .3s ease, height .3s ease, background .3s ease, border-color .3s ease; mix-blend-mode: difference; }
+      .cursor-ring.hover { width: 60px; height: 60px; background: rgba(200,169,106,.3); border-color: #C8A96A; }
+    }
+
+    .spotlight { background: radial-gradient(circle at 70% 40%, rgba(200,169,106,.18) 0%, transparent 55%); }
+    html[dir="rtl"] .spotlight { background: radial-gradient(circle at 30% 40%, rgba(200,169,106,.18) 0%, transparent 55%); }
+    .marquee-hover:hover > div { animation-play-state: paused; }
+    .blob-bg { background: radial-gradient(circle at 30% 30%, #E8CFC2 0%, transparent 60%), radial-gradient(circle at 70% 70%, #A8B5A0 0%, transparent 55%); filter: blur(60px); opacity: .45; }
+    .tilt-card { transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+    .tilt-card:hover { transform: perspective(1000px) rotateX(2deg) rotateY(-3deg) translateY(-6px); }
+    .btn-shimmer { position: relative; overflow: hidden; }
+    .btn-shimmer::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); transition: left .6s ease; }
+    .btn-shimmer:hover::before { left: 100%; }
+
+    /* Language toggle button */
+    #langToggle {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border: 1px solid rgba(10,10,10,.2);
+      font-size: 11px; letter-spacing: .15em; text-transform: uppercase;
+      transition: all .3s ease; border-radius: 999px; cursor: pointer;
+    }
+    #langToggle:hover { background: #0A0A0A; color: #FAF9F6; border-color: #0A0A0A; }
+    #langToggle svg { width: 14px; height: 14px; }
+    /* ============ HERO VIDEO ============ */
+#heroVideo {
+  object-position: center;
+  will-change: transform;
+}
+
+/* Fade the video slightly darker on mobile for readability */
+@media (max-width: 768px) {
+  #hero #heroVideo { opacity: 0.9; }
+}
+
+/* Video pause when tab hidden (saves battery) */
+#heroVideo.paused { opacity: 0.85; }
+
+/* Smooth zoom-in on the video (subtle Ken Burns) */
+#heroVideo {
+  animation: kenBurns 20s ease-in-out infinite alternate;
+}
+@keyframes kenBurns {
+  0%   { transform: scale(1.0) translate(0,0); }
+  100% { transform: scale(1.08) translate(-1%, -1%); }
+}
+
+/* Reduced motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  #heroVideo { animation: none; }
+}
+
+/* RTL: flip gradient overlay */
+html[dir="rtl"] #hero > div:nth-child(2) {
+  background: linear-gradient(to left, rgba(10,10,10,.85), rgba(10,10,10,.6), rgba(10,10,10,.3));
+}
+  </style>
+</head>
+
+<body class="bg-bone text-ink font-sans antialiased overflow-x-hidden">
+
+<!-- ================= HANGER LOADER ================= -->
+<div id="loader">
+  <div class="hanger-wrap">
+    <div class="hanger-hook"></div>
+    <div class="hanger-bar"></div>
+    <div class="hanger-shirt"></div>
+  </div>
+  <div class="loader-text">MALBOSI</div>
+  <div class="loader-sub" data-en="Wear the Story" data-ar="ارتدِ الحكاية">Wear the Story</div>
+  <div class="loader-bar"></div>
+</div>
+
+<!-- Custom cursor -->
+<div class="cursor-dot hidden md:block" id="cursorDot"></div>
+<div class="cursor-ring hidden md:block" id="cursorRing"></div>
+
+<!-- ================= ANNOUNCEMENT BAR ================= -->
+<div class="bg-ink text-bone text-[11px] tracking-[0.25em] uppercase py-2.5 overflow-hidden marquee-hover">
+  <div class="flex whitespace-nowrap animate-marquee">
+    <span class="px-8" data-en="Free shipping on orders over $150" data-ar="شحن مجاني للطلبات فوق ١٥٠ دولار">Free shipping on orders over $150</span><span class="px-8">✦</span>
+    <span class="px-8" data-en="New Autumn Collection Live" data-ar="مجموعة الخريف الجديدة متاحة">New Autumn Collection Live</span><span class="px-8">✦</span>
+    <span class="px-8" data-en="Complimentary returns within 30 days" data-ar="إرجاع مجاني خلال ٣٠ يوماً">Complimentary returns within 30 days</span><span class="px-8">✦</span>
+    <span class="px-8" data-en="Kids Collection Just Dropped" data-ar="مجموعة الأطفال وصلت للتو">Kids Collection Just Dropped</span><span class="px-8">✦</span>
+    <span class="px-8" data-en="Free shipping on orders over $150" data-ar="شحن مجاني للطلبات فوق ١٥٠ دولار">Free shipping on orders over $150</span><span class="px-8">✦</span>
+    <span class="px-8" data-en="New Autumn Collection Live" data-ar="مجموعة الخريف الجديدة متاحة">New Autumn Collection Live</span><span class="px-8">✦</span>
+    <span class="px-8" data-en="Complimentary returns within 30 days" data-ar="إرجاع مجاني خلال ٣٠ يوماً">Complimentary returns within 30 days</span><span class="px-8">✦</span>
+    <span class="px-8" data-en="Kids Collection Just Dropped" data-ar="مجموعة الأطفال وصلت للتو">Kids Collection Just Dropped</span><span class="px-8">✦</span>
+  </div>
+</div>
+
+<!-- ================= NAVBAR ================= -->
+<header id="navbar" class="sticky top-0 z-40 transition-all duration-300 bg-bone/80 backdrop-blur-md">
+  <nav class="max-w-[1400px] mx-auto px-5 lg:px-10 h-16 lg:h-20 flex items-center justify-between gap-4">
+    <button id="menuBtn" class="lg:hidden p-2 -ml-2" aria-label="Open menu">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5"/></svg>
+    </button>
+
+    <a href="#" class="font-serif text-xl lg:text-3xl tracking-[0.3em] font-semibold">MALBOSI</a>
+
+    <ul class="hidden lg:flex items-center gap-9 text-[13px] tracking-[0.15em] uppercase">
+      <li><a href="#shop" class="relative group hover:text-gold transition"><span data-en="Shop" data-ar="تسوق">Shop</span><span class="absolute -bottom-1 left-0 w-0 h-px bg-gold group-hover:w-full transition-all duration-300"></span></a></li>
+      <li><a href="#kids" class="relative group hover:text-gold transition"><span data-en="Kids" data-ar="أطفال">Kids</span><span class="absolute -bottom-1 left-0 w-0 h-px bg-gold group-hover:w-full transition-all duration-300"></span></a></li>
+      <li><a href="#collections" class="relative group hover:text-gold transition"><span data-en="Collections" data-ar="المجموعات">Collections</span><span class="absolute -bottom-1 left-0 w-0 h-px bg-gold group-hover:w-full transition-all duration-300"></span></a></li>
+      <li><a href="#editorial" class="relative group hover:text-gold transition"><span data-en="Editorial" data-ar="تحريري">Editorial</span><span class="absolute -bottom-1 left-0 w-0 h-px bg-gold group-hover:w-full transition-all duration-300"></span></a></li>
+      <li><a href="#about" class="relative group hover:text-gold transition"><span data-en="About" data-ar="من نحن">About</span><span class="absolute -bottom-1 left-0 w-0 h-px bg-gold group-hover:w-full transition-all duration-300"></span></a></li>
+    </ul>
+
+    <div class="flex items-center gap-3 lg:gap-4">
+      <!-- Language Toggle -->
+      <button id="langToggle" aria-label="Switch language">
+        <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m10.5 21 5.25-11.25L21 21m-9-3h7.5M3 5.621a48.474 48.474 0 0 1 6-.371m0 0c1.12 0 2.233.038 3.334.114M9 5.25V3m3.334 2.364C11.176 10.658 7.69 15.08 3 17.502m9.334-12.138c.896.061 1.785.147 2.666.257m-4.589 8.495a18.023 18.023 0 0 1-3.827-5.802"/></svg>
+        <span id="langLabel">AR</span>
+      </button>
+
+      <button id="searchBtn" aria-label="Search" class="hover:text-gold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z"/></svg>
+      </button>
+      <button aria-label="Account" class="hidden sm:block hover:text-gold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 20.25a7.5 7.5 0 1 1 15 0"/></svg>
+      </button>
+      <button id="wishBtn" aria-label="Wishlist" class="relative hover:text-gold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"/></svg>
+        <span id="wishCount" class="absolute -top-1.5 -right-1.5 bg-gold text-ink text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-semibold">0</span>
+      </button>
+      <button id="cartBtn" aria-label="Cart" class="relative hover:text-gold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007Z"/></svg>
+        <span id="cartCount" class="absolute -top-1.5 -right-1.5 bg-ink text-bone text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-semibold">0</span>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<!-- ================= MOBILE MENU ================= -->
+<div id="mobileMenu" class="fixed inset-0 z-50 bg-bone translate-x-full transition-transform duration-500 lg:hidden">
+  <div class="flex justify-between items-center px-5 h-16 border-b border-ink/10">
+    <span class="font-serif text-xl tracking-[0.3em]">MALBOSI</span>
+    <button id="closeMenu" class="p-2 -mr-2">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18 18 6M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <ul class="flex flex-col px-6 py-10 gap-8 font-serif text-3xl">
+    <li><a href="#shop" class="mobile-link block" data-en="Shop" data-ar="تسوق">Shop</a></li>
+    <li><a href="#kids" class="mobile-link block" data-en="Kids" data-ar="أطفال">Kids</a></li>
+    <li><a href="#collections" class="mobile-link block" data-en="Collections" data-ar="المجموعات">Collections</a></li>
+    <li><a href="#editorial" class="mobile-link block" data-en="Editorial" data-ar="تحريري">Editorial</a></li>
+    <li><a href="#about" class="mobile-link block" data-en="About" data-ar="من نحن">About</a></li>
+  </ul>
+</div>
+
+<!-- ================= SEARCH OVERLAY ================= -->
+<div id="searchOverlay" class="fixed inset-0 z-50 bg-bone/95 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-300">
+  <div class="max-w-2xl mx-auto mt-32 px-6">
+    <div class="flex items-center justify-between mb-8">
+      <h3 class="font-serif text-2xl" data-en="Search" data-ar="بحث">Search</h3>
+      <button id="closeSearch" class="p-2">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18 18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <input type="text" data-placeholder-en="Search products, collections..." data-placeholder-ar="ابحث عن المنتجات والمجموعات..." placeholder="Search products, collections..." class="w-full bg-transparent border-b border-ink/30 py-4 text-xl focus:outline-none focus:border-gold placeholder:text-muted" />
+  </div>
+</div>
+
+<!-- ================= HERO (Video Background) ================= -->
+<section id="hero" class="relative min-h-screen overflow-hidden bg-ink">
+
+  <!-- VIDEO BACKGROUND -->
+  <video
+    id="heroVideo"
+    class="absolute inset-0 w-full h-full object-cover"
+    autoplay muted loop playsinline preload="auto"
+    poster="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1600&q=80">
+    <source src="hero.mp4" type="video/mp4" />
+    <!-- Fallback image if video fails -->
+    <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1600&q=80" alt="MALBOSI" class="absolute inset-0 w-full h-full object-cover" />
+  </video>
+
+  <!-- Dark gradient overlay for text readability -->
+  <div class="absolute inset-0 bg-gradient-to-r from-ink/85 via-ink/60 to-ink/30"></div>
+  <div class="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-ink/30"></div>
+
+  <!-- Subtle grain / noise overlay -->
+  <div class="absolute inset-0 opacity-[0.08] pointer-events-none mix-blend-overlay"
+       style="background-image: url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22200%22><filter id=%22n%22><feTurbulence type=%22fractalNoise%22 baseFrequency=%220.9%22 numOctaves=%223%22/></filter><rect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23n)%22/></svg>');"></div>
+
+  <!-- Floating decorative shapes -->
+  <div class="absolute top-32 right-[12%] w-24 h-24 rounded-full bg-gold/20 blur-2xl animate-float pointer-events-none hidden lg:block"></div>
+  <div class="absolute bottom-40 right-[30%] w-16 h-16 rounded-full bg-blush/30 blur-xl animate-float pointer-events-none hidden lg:block" style="animation-delay:-3s"></div>
+
+  <!-- CONTENT -->
+  <div class="relative z-10 max-w-[1400px] mx-auto px-6 lg:px-20 min-h-screen flex items-center">
+    <div class="max-w-3xl text-bone py-24">
+
+      <!-- Eyebrow -->
+      <div class="flex items-center gap-3 mb-8 animate-fadeUp">
+        <span class="w-10 h-px bg-gold"></span>
+        <p class="text-[11px] tracking-[0.35em] uppercase text-gold"
+           data-en="Autumn / Winter 2025 — The New Edit"
+           data-ar="خريف / شتاء ٢٠٢٥ — المجموعة الجديدة">
+          Autumn / Winter 2025 — The New Edit
+        </p>
+      </div>
+
+      <!-- Headline -->
+      <h1 class="font-serif text-5xl sm:text-7xl lg:text-8xl xl:text-[110px] leading-[0.92] mb-8 animate-fadeUp" style="animation-delay:.1s">
+        <span data-en="Wear the" data-ar="ارتدِ">Wear the</span><br/>
+        <em class="text-gold italic" data-en="Story." data-ar="الحكاية.">Story.</em>
+      </h1>
+
+      <!-- Subtext -->
+      <p class="text-bone/80 max-w-lg mb-10 leading-relaxed text-base lg:text-lg animate-fadeUp"
+         style="animation-delay:.2s"
+         data-en="Timeless clothing for the whole family — women, men, and little ones. Considered fabrics, quiet silhouettes, crafted to be loved for years."
+         data-ar="ملابس خالدة لكل أفراد العائلة — نساء، رجال، وأطفال. أقمشة مدروسة، تصاميم هادئة، صُنعت لتبقى سنوات.">
+        Timeless clothing for the whole family — women, men, and little ones. Considered fabrics, quiet silhouettes, crafted to be loved for years.
+      </p>
+
+      <!-- CTAs -->
+      <div class="flex flex-wrap gap-4 animate-fadeUp" style="animation-delay:.3s">
+        <a href="#shop" class="btn-shimmer group inline-flex items-center gap-3 bg-bone text-ink px-8 py-4 text-[12px] tracking-[0.25em] uppercase hover:bg-gold transition-all duration-300">
+          <span data-en="Shop Collection" data-ar="تسوق المجموعة">Shop Collection</span>
+          <svg class="w-4 h-4 arrow-flip group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0-4 4m4-4H3"/></svg>
+        </a>
+        <a href="#kids" class="group inline-flex items-center px-8 py-4 text-[12px] tracking-[0.25em] uppercase border border-bone/40 text-bone hover:bg-bone hover:text-ink transition-all duration-300"
+           data-en="Kids Collection" data-ar="مجموعة الأطفال">
+          Kids Collection
+        </a>
+      </div>
+
+      <!-- Small stats row -->
+      <div class="flex flex-wrap items-center gap-8 lg:gap-12 mt-14 pt-8 border-t border-bone/15 animate-fadeUp" style="animation-delay:.4s">
+        <div>
+          <p class="font-serif text-2xl lg:text-3xl text-bone">200+</p>
+          <p class="text-[10px] tracking-[0.25em] uppercase text-bone/60 mt-1" data-en="Pieces" data-ar="قطعة">Pieces</p>
+        </div>
+        <div>
+          <p class="font-serif text-2xl lg:text-3xl text-bone">50+</p>
+          <p class="text-[10px] tracking-[0.25em] uppercase text-bone/60 mt-1" data-en="Countries" data-ar="دولة">Countries</p>
+        </div>
+        <div>
+          <p class="font-serif text-2xl lg:text-3xl text-bone">10k+</p>
+          <p class="text-[10px] tracking-[0.25em] uppercase text-bone/60 mt-1" data-en="Happy Families" data-ar="عائلة سعيدة">Happy Families</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scroll indicator -->
+  <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 text-[10px] tracking-[0.35em] uppercase text-bone/70 z-10 pointer-events-none">
+    <span data-en="Scroll" data-ar="اسحب">Scroll</span>
+    <div class="w-px h-12 bg-gradient-to-b from-bone/70 to-transparent animate-bounceSlow"></div>
+  </div>
+
+  <!-- Right side floating tag (rotated, editorial style) -->
+  <div class="hidden lg:flex absolute right-8 top-1/2 -translate-y-1/2 z-10">
+    <div class="rotate-90 origin-center whitespace-nowrap text-[10px] tracking-[0.4em] uppercase text-bone/50">
+      MALBOSI · EST. 2018
+    </div>
+  </div>
+
+  <!-- Mute/Unmute toggle (bottom right) -->
+  <button id="videoToggle" class="absolute bottom-8 right-8 z-10 w-11 h-11 rounded-full border border-bone/40 text-bone backdrop-blur-md bg-ink/30 hover:bg-bone hover:text-ink transition flex items-center justify-center" aria-label="Toggle sound">
+    <svg id="iconMuted" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75 19.5 12m0 0 2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6 4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z"/>
+    </svg>
+    <svg id="iconSound" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 8.25l4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z"/>
+    </svg>
+  </button>
+</section>
+
+<!-- ================= CATEGORIES ================= -->
+<section id="collections" class="max-w-[1400px] mx-auto px-5 lg:px-10 py-20 lg:py-28">
+  <div class="flex items-end justify-between mb-12 reveal">
+    <div>
+      <p class="text-[11px] tracking-[0.3em] uppercase text-muted mb-3" data-en="Shop by Category" data-ar="تسوق حسب الفئة">Shop by Category</p>
+      <h2 class="font-serif text-3xl lg:text-5xl" data-en="Explore" data-ar="استكشف">Explore</h2>
+    </div>
+    <a href="#shop" class="hidden sm:inline-block text-[12px] tracking-[0.2em] uppercase border-b border-ink/30 pb-1 hover:border-gold hover:text-gold transition" data-en="View All" data-ar="عرض الكل">View All</a>
+  </div>
+
+  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
+    <a href="#shop" class="group relative aspect-[3/4] overflow-hidden reveal tilt-card">
+      <img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=800&q=80" alt="Women" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+      <div class="absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-transparent"></div>
+      <div class="absolute bottom-0 left-0 right-0 p-6 lg:p-8 text-bone">
+        <h3 class="font-serif text-2xl lg:text-3xl mb-2" data-en="Women" data-ar="نساء">Women</h3>
+        <span class="inline-flex items-center gap-2 text-[11px] tracking-[0.25em] uppercase opacity-0 group-hover:opacity-100 group-hover:translate-y-0 translate-y-2 transition-all duration-500" data-en="Shop Women →" data-ar="تسوقي الآن ←">Shop Women →</span>
+      </div>
+    </a>
+    <a href="#shop" class="group relative aspect-[3/4] overflow-hidden reveal tilt-card">
+      <img src="https://images.unsplash.com/photo-1617137968427-85924c800a22?w=800&q=80" alt="Men" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+      <div class="absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-transparent"></div>
+      <div class="absolute bottom-0 left-0 right-0 p-6 lg:p-8 text-bone">
+        <h3 class="font-serif text-2xl lg:text-3xl mb-2" data-en="Men" data-ar="رجال">Men</h3>
+        <span class="inline-flex items-center gap-2 text-[11px] tracking-[0.25em] uppercase opacity-0 group-hover:opacity-100 group-hover:translate-y-0 translate-y-2 transition-all duration-500" data-en="Shop Men →" data-ar="تسوق الآن ←">Shop Men →</span>
+      </div>
+    </a>
+    <a href="#kids" class="group relative aspect-[3/4] overflow-hidden reveal tilt-card">
+      <img src="https://images.unsplash.com/photo-1519689680058-324335c77eba?w=800&q=80" alt="Kids" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+      <div class="absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-transparent"></div>
+      <div class="absolute top-4 left-4 bg-gold text-ink px-3 py-1 text-[10px] tracking-[0.2em] uppercase font-semibold" data-en="New" data-ar="جديد">New</div>
+      <div class="absolute bottom-0 left-0 right-0 p-6 lg:p-8 text-bone">
+        <h3 class="font-serif text-2xl lg:text-3xl mb-2" data-en="Kids" data-ar="أطفال">Kids</h3>
+        <span class="inline-flex items-center gap-2 text-[11px] tracking-[0.25em] uppercase opacity-0 group-hover:opacity-100 group-hover:translate-y-0 translate-y-2 transition-all duration-500" data-en="Shop Kids →" data-ar="تسوق الآن ←">Shop Kids →</span>
+      </div>
+    </a>
+    <a href="#shop" class="group relative aspect-[3/4] overflow-hidden reveal tilt-card">
+      <img src="https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=800&q=80" alt="Accessories" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+      <div class="absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-transparent"></div>
+      <div class="absolute bottom-0 left-0 right-0 p-6 lg:p-8 text-bone">
+        <h3 class="font-serif text-2xl lg:text-3xl mb-2" data-en="Accessories" data-ar="إكسسوارات">Accessories</h3>
+        <span class="inline-flex items-center gap-2 text-[11px] tracking-[0.25em] uppercase opacity-0 group-hover:opacity-100 group-hover:translate-y-0 translate-y-2 transition-all duration-500" data-en="Shop Now →" data-ar="تسوق الآن ←">Shop Now →</span>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- ================= NEW ARRIVALS ================= -->
+<section id="shop" class="max-w-[1400px] mx-auto px-5 lg:px-10 py-16 lg:py-24">
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 reveal">
+    <div>
+      <p class="text-[11px] tracking-[0.3em] uppercase text-muted mb-3" data-en="New Arrivals" data-ar="وصل حديثاً">New Arrivals</p>
+      <h2 class="font-serif text-3xl lg:text-5xl" data-en="The Latest Edit" data-ar="أحدث الإطلالات">The Latest Edit</h2>
+    </div>
+    <div class="flex flex-wrap gap-2" id="filterPills">
+      <button data-filter="all" class="filter-pill active px-5 py-2 text-[11px] tracking-[0.2em] uppercase border border-ink/20 hover:border-ink transition" data-en="All" data-ar="الكل">All</button>
+      <button data-filter="women" class="filter-pill px-5 py-2 text-[11px] tracking-[0.2em] uppercase border border-ink/20 hover:border-ink transition" data-en="Women" data-ar="نساء">Women</button>
+      <button data-filter="men" class="filter-pill px-5 py-2 text-[11px] tracking-[0.2em] uppercase border border-ink/20 hover:border-ink transition" data-en="Men" data-ar="رجال">Men</button>
+      <button data-filter="kids" class="filter-pill px-5 py-2 text-[11px] tracking-[0.2em] uppercase border border-ink/20 hover:border-ink transition" data-en="Kids" data-ar="أطفال">Kids</button>
+      <button data-filter="accessories" class="filter-pill px-5 py-2 text-[11px] tracking-[0.2em] uppercase border border-ink/20 hover:border-ink transition" data-en="Accessories" data-ar="إكسسوارات">Accessories</button>
+    </div>
+  </div>
+  <div id="productGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-10 lg:gap-x-6 lg:gap-y-14"></div>
+</section>
+
+<!-- ================= KIDS SECTION ================= -->
+<section id="kids" class="relative overflow-hidden py-20 lg:py-28 bg-gradient-to-br from-blush/30 via-bone to-sage/20">
+  <div class="absolute inset-0 blob-bg pointer-events-none"></div>
+  <div class="max-w-[1400px] mx-auto px-5 lg:px-10 relative z-10">
+    <div class="text-center mb-14 reveal">
+      <p class="text-[11px] tracking-[0.3em] uppercase text-muted mb-3" data-en="Little Ones" data-ar="الصغار">Little Ones</p>
+      <h2 class="font-serif text-4xl lg:text-6xl mb-4">
+        <span data-en="The" data-ar="مجموعة">The</span> <em class="text-gold" data-en="Kids" data-ar="الأطفال">Kids</em> <span data-en="Edit" data-ar="الجديدة">Edit</span>
+      </h2>
+      <p class="text-muted max-w-xl mx-auto" data-en="Playful pieces, thoughtfully made. Soft organic cotton, easy movement, and colors that spark imagination." data-ar="قطع مرحة، مصنوعة بعناية. قطن عضوي ناعم، حركة سهلة، وألوان تُلهم الخيال.">Playful pieces, thoughtfully made. Soft organic cotton, easy movement, and colors that spark imagination.</p>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6" id="kidsGrid"></div>
+
+    <div class="text-center mt-14 reveal">
+      <a href="#" class="btn-shimmer inline-flex items-center gap-3 bg-ink text-bone px-10 py-4 text-[12px] tracking-[0.25em] uppercase hover:bg-gold hover:text-ink transition-all duration-300">
+        <span data-en="Shop All Kids" data-ar="تسوق كل الأطفال">Shop All Kids</span>
+        <svg class="w-4 h-4 arrow-flip" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0-4 4m4-4H3"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= EDITORIAL ================= -->
+<section id="editorial" class="relative bg-ink text-bone py-20 lg:py-32 overflow-hidden">
+  <div class="absolute top-10 right-10 w-40 h-40 rounded-full bg-gold/10 blur-3xl"></div>
+  <div class="max-w-[1400px] mx-auto px-5 lg:px-10 grid lg:grid-cols-2 gap-10 lg:gap-20 items-center relative z-10">
+    <div class="relative aspect-[4/5] overflow-hidden reveal group">
+      <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1000&q=80" alt="Editorial" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000" />
+      <div class="absolute top-6 left-6 bg-gold text-ink px-4 py-2 text-[10px] tracking-[0.25em] uppercase font-semibold" data-en="Campaign" data-ar="حملة">Campaign</div>
+    </div>
+    <div class="reveal">
+      <p class="text-[11px] tracking-[0.3em] uppercase text-gold mb-6" data-en="Editorial · No. 04" data-ar="تحريري · عدد ٠٤">Editorial · No. 04</p>
+      <h2 class="font-serif text-4xl lg:text-6xl leading-tight mb-8">
+        <span data-en="The Autumn Edit —" data-ar="مجموعة الخريف —">The Autumn Edit —</span><br/>
+        <em class="text-gold" data-en="Layers of Silence." data-ar="طبقات من الصمت.">Layers of Silence.</em>
+      </h2>
+      <p class="text-bone/70 leading-relaxed mb-10 max-w-lg" data-en="A study in understated elegance. Fluid tailoring, muted tones, and fabrics that whisper rather than shout — for every member of the family." data-ar="دراسة في الأناقة الهادئة. خياطة انسيابية، ألوان باهتة، وأقمشة تهمس بدلاً من أن تصرخ — لكل أفراد العائلة.">
+        A study in understated elegance. Fluid tailoring, muted tones, and fabrics that whisper rather than shout — for every member of the family.
+      </p>
+      <a href="#shop" class="btn-shimmer group inline-flex items-center gap-3 border border-bone/40 px-8 py-4 text-[12px] tracking-[0.25em] uppercase hover:bg-bone hover:text-ink transition-all">
+        <span data-en="View Lookbook" data-ar="شاهد الدليل">View Lookbook</span>
+        <svg class="w-4 h-4 arrow-flip group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0-4 4m4-4H3"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BEST SELLERS ================= -->
+<section class="max-w-[1400px] mx-auto px-5 lg:px-10 py-20 lg:py-28">
+  <div class="flex items-end justify-between mb-10 reveal">
+    <div>
+      <p class="text-[11px] tracking-[0.3em] uppercase text-muted mb-3" data-en="Best Sellers" data-ar="الأكثر مبيعاً">Best Sellers</p>
+      <h2 class="font-serif text-3xl lg:text-5xl" data-en="Most Loved" data-ar="الأكثر حباً">Most Loved</h2>
+    </div>
+    <div class="flex gap-2">
+      <button id="carouselPrev" class="w-11 h-11 border border-ink/20 flex items-center justify-center hover:bg-ink hover:text-bone transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <button id="carouselNext" class="w-11 h-11 border border-ink/20 flex items-center justify-center hover:bg-ink hover:text-bone transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </div>
+  <div id="carousel" class="flex gap-4 lg:gap-6 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-4"></div>
+</section>
+
+<!-- ================= ABOUT ================= -->
+<section id="about" class="max-w-[1400px] mx-auto px-5 lg:px-10 py-20 lg:py-28">
+  <div class="grid lg:grid-cols-2 gap-10 lg:gap-20 items-center">
+    <div class="grid grid-cols-2 gap-4 reveal">
+      <img src="https://images.unsplash.com/photo-1445205170230-053b83016050?w=600&q=80" alt="Craft" class="w-full aspect-[3/4] object-cover col-span-2 lg:col-span-1" />
+      <img src="https://images.unsplash.com/photo-1487222477894-8943e31ef7b2?w=600&q=80" alt="Detail" class="w-full aspect-[3/4] object-cover hidden lg:block lg:mt-12" />
+    </div>
+    <div class="reveal">
+      <p class="text-[11px] tracking-[0.3em] uppercase text-muted mb-6" data-en="Our Story" data-ar="قصتنا">Our Story</p>
+      <h2 class="font-serif text-4xl lg:text-5xl leading-tight mb-8">
+        <span data-en="Crafted with Intention." data-ar="صُنع بعناية.">Crafted with Intention.</span><br/>
+        <span data-en="Worn with Love." data-ar="يُرتدى بحب.">Worn with Love.</span>
+      </h2>
+      <p class="text-muted leading-relaxed mb-6" data-en="Founded in 2018, MALBOSI began with a simple belief: that true luxury lies in restraint. Every piece is designed in our Copenhagen studio, produced in limited quantities, and made to last beyond seasons — for women, men, and little ones." data-ar="تأسست ملبوسي عام ٢٠١٨ بفكرة بسيطة: أن الرفاهية الحقيقية تكمن في البساطة. كل قطعة تُصمم في استوديونا في كوبنهاجن، تُنتج بكميات محدودة، وتُصنع لتبقى عبر المواسم — للنساء والرجال والصغار.">
+        Founded in 2018, MALBOSI began with a simple belief: that true luxury lies in restraint. Every piece is designed in our Copenhagen studio, produced in limited quantities, and made to last beyond seasons — for women, men, and little ones.
+      </p>
+      <p class="text-muted leading-relaxed mb-12" data-en="We work only with mills and artisans who share our commitment to craft, sustainability, and quiet beauty." data-ar="نعمل فقط مع المصانع والحرفيين الذين يشاركوننا التزامنا بالحرفة والاستدامة والجمال الهادئ.">
+        We work only with mills and artisans who share our commitment to craft, sustainability, and quiet beauty.
+      </p>
+
+      <div class="grid grid-cols-3 gap-4 border-t border-ink/10 pt-8">
+        <div>
+          <p class="font-serif text-3xl lg:text-4xl"><span class="counter" data-target="50">0</span>+</p>
+          <p class="text-[11px] tracking-[0.2em] uppercase text-muted mt-2" data-en="Countries" data-ar="دولة">Countries</p>
+        </div>
+        <div>
+          <p class="font-serif text-3xl lg:text-4xl"><span class="counter" data-target="200">0</span>+</p>
+          <p class="text-[11px] tracking-[0.2em] uppercase text-muted mt-2" data-en="Pieces" data-ar="قطعة">Pieces</p>
+        </div>
+        <div>
+          <p class="font-serif text-3xl lg:text-4xl"><span class="counter" data-target="10">0</span>k+</p>
+          <p class="text-[11px] tracking-[0.2em] uppercase text-muted mt-2" data-en="Customers" data-ar="عميل">Customers</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TESTIMONIALS ================= -->
+<section class="bg-bone border-y border-ink/10 py-20 lg:py-28">
+  <div class="max-w-[1400px] mx-auto px-5 lg:px-10">
+    <div class="text-center mb-14 reveal">
+      <p class="text-[11px] tracking-[0.3em] uppercase text-muted mb-3" data-en="Testimonials" data-ar="آراء العملاء">Testimonials</p>
+      <h2 class="font-serif text-3xl lg:text-5xl" data-en="Loved by Families" data-ar="محبوب من العائلات">Loved by Families</h2>
+    </div>
+    <div class="grid md:grid-cols-3 gap-6 lg:gap-8">
+      <div class="bg-white p-8 lg:p-10 reveal">
+        <div class="flex gap-1 text-gold mb-6">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg><svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg><svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg><svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg><svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg>
+        </div>
+        <p class="text-ink/80 leading-relaxed mb-8 italic" data-en='"The quality is unmatched. Now that they make kids clothes too, the whole family wears MALBOSI."' data-ar='"الجودة لا تُضاهى. الآن بعد أن أصبحوا يصنعون ملابس الأطفال، ترتدي العائلة كلها ملبوسي."'>"The quality is unmatched..."</p>
+        <div class="flex items-center gap-3">
+          <img src="https://i.pravatar.cc/100?img=32" alt="" class="w-11 h-11 rounded-full object-cover" />
+          <div>
+            <p class="font-medium text-sm">Sophia Laurent</p>
+            <p class="text-xs text-muted" data-en="Paris" data-ar="باريس">Paris</p>
+          </div>
+        </div>
+      </div>
+      <div class="bg-white p-8 lg:p-10 reveal">
+        <div class="flex gap-1 text-gold mb-6">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg><svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg><svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg><svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg><svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg>
+        </div>
+        <p class="text-ink/80 leading-relaxed mb-8 italic" data-en='"Finally, a family brand that understands minimalism. The kids cotton is so soft."' data-ar='"أخيراً، علامة عائلية تفهم البساطة. قطن الأطفال ناعم جداً."'>"Finally, a family brand..."</p>
+        <div class="flex items-center gap-3">
+          <img src="https://i.pravatar.cc/100?img=45" alt="" class="w-11 h-11 rounded-full object-cover" />
+          <div>
+            <p class="font-medium text-sm">Elena Rossi</p>
+            <p class="text-xs text-muted" data-en="Milan" data-ar="ميلانو">Milan</p>
+          </div>
+        </div>
+      </div>
+      <div class="bg-white p-8 lg:p-10 reveal">
+        <div class="flex gap-1 text-gold mb-6">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg><svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg><svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg><svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg><svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg>
+        </div>
+        <p class="text-ink/80 leading-relaxed mb-8 italic" data-en='"Our whole familys wardrobe has never felt more cohesive."' data-ar='"خزانة ملابس عائلتنا كلها لم تكن أكثر تناسقاً."'>"Our whole family's wardrobe..."</p>
+        <div class="flex items-center gap-3">
+          <img src="https://i.pravatar.cc/100?img=12" alt="" class="w-11 h-11 rounded-full object-cover" />
+          <div>
+            <p class="font-medium text-sm">Amara Chen</p>
+            <p class="text-xs text-muted" data-en="Tokyo" data-ar="طوكيو">Tokyo</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= INSTAGRAM ================= -->
+<section id="journal" class="max-w-[1400px] mx-auto px-5 lg:px-10 py-20 lg:py-28">
+  <div class="text-center mb-12 reveal">
+    <p class="text-[11px] tracking-[0.3em] uppercase text-muted mb-3" data-en="Follow Us" data-ar="تابعنا">Follow Us</p>
+    <h2 class="font-serif text-3xl lg:text-5xl mb-3">@malbosi.studio</h2>
+    <p class="text-muted text-sm" data-en="Tag us in your MALBOSI moments" data-ar="أشر إلينا في لحظاتك مع ملبوسي">Tag us in your MALBOSI moments</p>
+  </div>
+  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2 lg:gap-3">
+    <a href="#" class="group relative aspect-square overflow-hidden reveal"><img src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=400&q=80" alt="" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" /><div class="absolute inset-0 bg-ink/50 opacity-0 group-hover:opacity-100 transition flex items-center justify-center"><svg class="w-7 h-7 text-bone" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></div></a>
+    <a href="#" class="group relative aspect-square overflow-hidden reveal"><img src="https://images.unsplash.com/photo-1487222477894-8943e31ef7b2?w=400&q=80" alt="" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" /><div class="absolute inset-0 bg-ink/50 opacity-0 group-hover:opacity-100 transition flex items-center justify-center"><svg class="w-7 h-7 text-bone" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></div></a>
+    <a href="#" class="group relative aspect-square overflow-hidden reveal"><img src="https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?w=400&q=80" alt="" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" /><div class="absolute inset-0 bg-ink/50 opacity-0 group-hover:opacity-100 transition flex items-center justify-center"><svg class="w-7 h-7 text-bone" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></div></a>
+    <a href="#" class="group relative aspect-square overflow-hidden reveal"><img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=400&q=80" alt="" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" /><div class="absolute inset-0 bg-ink/50 opacity-0 group-hover:opacity-100 transition flex items-center justify-center"><svg class="w-7 h-7 text-bone" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></div></a>
+    <a href="#" class="group relative aspect-square overflow-hidden reveal"><img src="https://images.unsplash.com/photo-1617137968427-85924c800a22?w=400&q=80" alt="" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" /><div class="absolute inset-0 bg-ink/50 opacity-0 group-hover:opacity-100 transition flex items-center justify-center"><svg class="w-7 h-7 text-bone" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></div></a>
+    <a href="#" class="group relative aspect-square overflow-hidden reveal"><img src="https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=400&q=80" alt="" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" /><div class="absolute inset-0 bg-ink/50 opacity-0 group-hover:opacity-100 transition flex items-center justify-center"><svg class="w-7 h-7 text-bone" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></div></a>
+  </div>
+</section>
+
+<!-- ================= NEWSLETTER ================= -->
+<section class="bg-ink text-bone py-20 lg:py-28">
+  <div class="max-w-2xl mx-auto px-6 text-center reveal">
+    <p class="text-[11px] tracking-[0.3em] uppercase text-gold mb-4" data-en="Newsletter" data-ar="النشرة البريدية">Newsletter</p>
+    <h2 class="font-serif text-3xl lg:text-5xl mb-4" data-en="Join the MALBOSI Family" data-ar="انضم إلى عائلة ملبوسي">Join the MALBOSI Family</h2>
+    <p class="text-bone/60 mb-10 max-w-md mx-auto" data-en="Be the first to know about new drops, private sales, and editorial stories." data-ar="كن أول من يعرف عن الإصدارات الجديدة، التخفيضات الخاصة، والقصص التحريرية.">Be the first to know about new drops, private sales, and editorial stories.</p>
+    <form id="newsletterForm" class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+      <input type="email" required data-placeholder-en="your@email.com" data-placeholder-ar="بريدك@الإلكتروني.com" placeholder="your@email.com" class="flex-1 bg-transparent border border-bone/30 px-5 py-4 text-sm focus:outline-none focus:border-gold placeholder:text-bone/40" />
+      <button type="submit" class="btn-shimmer bg-gold text-ink px-8 py-4 text-[12px] tracking-[0.25em] uppercase font-semibold hover:bg-bone transition" data-en="Subscribe" data-ar="اشترك">Subscribe</button>
+    </form>
+    <p id="newsletterMsg" class="mt-4 text-gold text-sm hidden" data-en="✓ Thank you! Check your inbox." data-ar="✓ شكراً! تحقق من بريدك.">✓ Thank you! Check your inbox.</p>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="bg-bone border-t border-ink/10 pt-16 pb-8">
+  <div class="max-w-[1400px] mx-auto px-5 lg:px-10">
+    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-8 mb-14">
+      <div>
+        <h3 class="font-serif text-2xl tracking-[0.3em] mb-5">MALBOSI</h3>
+        <p class="text-muted text-sm leading-relaxed mb-6 max-w-xs" data-en="Quiet luxury for the whole family. Designed in Copenhagen, worn worldwide." data-ar="رفاهية هادئة لكل أفراد العائلة. مصممة في كوبنهاجن، تُرتدى حول العالم.">Quiet luxury for the whole family. Designed in Copenhagen, worn worldwide.</p>
+        <div class="flex gap-4">
+          <a href="#" class="hover:text-gold transition"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a>
+          <a href="#" class="hover:text-gold transition"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg></a>
+          <a href="#" class="hover:text-gold transition"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.627 0-12 5.372-12 12 0 5.084 3.163 9.426 7.627 11.174-.105-.949-.2-2.405.042-3.441.218-.937 1.407-5.965 1.407-5.965s-.359-.719-.359-1.782c0-1.668.967-2.914 2.171-2.914 1.023 0 1.518.769 1.518 1.69 0 1.029-.655 2.568-.994 3.995-.283 1.194.599 2.169 1.777 2.169 2.133 0 3.772-2.249 3.772-5.495 0-2.873-2.064-4.882-5.012-4.882-3.414 0-5.418 2.561-5.418 5.207 0 1.031.397 2.138.893 2.738.098.119.112.224.083.345l-.333 1.36c-.053.22-.174.267-.402.161-1.499-.698-2.436-2.889-2.436-4.649 0-3.785 2.75-7.262 7.929-7.262 4.163 0 7.398 2.967 7.398 6.931 0 4.136-2.607 7.464-6.227 7.464-1.216 0-2.359-.631-2.75-1.378l-.748 2.853c-.271 1.043-1.002 2.35-1.492 3.146 1.124.347 2.317.535 3.554.535 6.627 0 12-5.373 12-12 0-6.628-5.373-12-12-12z"/></svg></a>
+        </div>
+      </div>
+      <div>
+        <h4 class="text-[11px] tracking-[0.25em] uppercase font-semibold mb-5" data-en="Shop" data-ar="تسوق">Shop</h4>
+        <ul class="space-y-3 text-sm text-muted">
+          <li><a href="#" class="hover:text-gold transition" data-en="New Arrivals" data-ar="وصل حديثاً">New Arrivals</a></li>
+          <li><a href="#" class="hover:text-gold transition" data-en="Women" data-ar="نساء">Women</a></li>
+          <li><a href="#" class="hover:text-gold transition" data-en="Men" data-ar="رجال">Men</a></li>
+          <li><a href="#kids" class="hover:text-gold transition" data-en="Kids" data-ar="أطفال">Kids</a></li>
+          <li><a href="#" class="hover:text-gold transition" data-en="Accessories" data-ar="إكسسوارات">Accessories</a></li>
+          <li><a href="#" class="hover:text-gold transition" data-en="Sale" data-ar="تخفيضات">Sale</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-[11px] tracking-[0.25em] uppercase font-semibold mb-5" data-en="Help" data-ar="مساعدة">Help</h4>
+        <ul class="space-y-3 text-sm text-muted">
+          <li><a href="#" class="hover:text-gold transition" data-en="Shipping & Returns" data-ar="الشحن والإرجاع">Shipping & Returns</a></li>
+          <li><a href="#" class="hover:text-gold transition" data-en="Size Guide" data-ar="دليل المقاسات">Size Guide</a></li>
+          <li><a href="#" class="hover:text-gold transition" data-en="Contact Us" data-ar="اتصل بنا">Contact Us</a></li>
+          <li><a href="#" class="hover:text-gold transition" data-en="FAQ" data-ar="الأسئلة الشائعة">FAQ</a></li>
+          <li><a href="#" class="hover:text-gold transition" data-en="Care Guide" data-ar="دليل العناية">Care Guide</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-[11px] tracking-[0.25em] uppercase font-semibold mb-5" data-en="Company" data-ar="الشركة">Company</h4>
+        <ul class="space-y-3 text-sm text-muted">
+          <li><a href="#" class="hover:text-gold transition" data-en="Our Story" data-ar="قصتنا">Our Story</a></li>
+          <li><a href="#" class="hover:text-gold transition" data-en="Sustainability" data-ar="الاستدامة">Sustainability</a></li>
+          <li><a href="#" class="hover:text-gold transition" data-en="Careers" data-ar="وظائف">Careers</a></li>
+          <li><a href="#" class="hover:text-gold transition" data-en="Press" data-ar="الصحافة">Press</a></li>
+          <li><a href="#" class="hover:text-gold transition" data-en="Journal" data-ar="المجلة">Journal</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-ink/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-muted">
+      <p data-en="© 2025 MALBOSI. All rights reserved." data-ar="© ٢٠٢٥ ملبوسي. جميع الحقوق محفوظة.">© 2025 MALBOSI. All rights reserved.</p>
+      <div class="flex gap-3 items-center">
+        <span class="text-[10px] tracking-widest">VISA</span>
+        <span class="text-[10px] tracking-widest">MASTERCARD</span>
+        <span class="text-[10px] tracking-widest">AMEX</span>
+        <span class="text-[10px] tracking-widest">PAYPAL</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ================= CART DRAWER ================= -->
+<div id="cartOverlay" class="fixed inset-0 bg-ink/50 backdrop-blur-sm z-50 opacity-0 pointer-events-none"></div>
+<aside id="cartDrawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-bone z-50 translate-x-full flex flex-col shadow-2xl">
+  <div class="flex items-center justify-between px-6 py-5 border-b border-ink/10">
+    <h3 class="font-serif text-xl">
+      <span data-en="Your Bag" data-ar="حقيبتك">Your Bag</span> (<span id="cartCountDrawer">0</span>)
+    </h3>
+    <button id="closeCart" class="p-2 -mr-2">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18 18 6M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div id="cartItems" class="flex-1 overflow-y-auto px-6 py-4"></div>
+  <div class="border-t border-ink/10 px-6 py-5">
+    <div class="flex justify-between mb-4 text-sm">
+      <span class="text-muted" data-en="Subtotal" data-ar="المجموع الفرعي">Subtotal</span>
+      <span class="font-semibold" id="cartSubtotal">$0.00</span>
+    </div>
+    <button class="btn-shimmer w-full bg-ink text-bone py-4 text-[12px] tracking-[0.25em] uppercase hover:bg-gold hover:text-ink transition" data-en="Checkout" data-ar="إتمام الشراء">Checkout</button>
+    <p class="text-center text-[11px] text-muted mt-3" data-en="Shipping calculated at checkout" data-ar="يُحسب الشحن عند الدفع">Shipping calculated at checkout</p>
+  </div>
+</aside>
+
+<!-- ================= TOAST ================= -->
+<div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-ink text-bone px-6 py-3 text-sm tracking-wide z-[60] opacity-0 pointer-events-none transition-opacity duration-300 rounded-full shadow-xl">Added to bag ✓</div>
+
+<!-- ================= BACK TO TOP ================= -->
+<button id="backTop" class="fixed bottom-6 right-6 w-12 h-12 bg-ink text-bone rounded-full flex items-center justify-center shadow-lg opacity-0 pointer-events-none transition-all duration-300 hover:bg-gold hover:text-ink z-40" aria-label="Back to top">
+  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
+</button>
+
+<!-- ================= JAVASCRIPT ================= -->
+<script>
+/* ============================================
+   TRANSLATIONS + LANGUAGE SYSTEM
+   ============================================ */
+let currentLang = localStorage.getItem('malbosi_lang') || 'en';
+
+const translations = {
+  en: {
+    addedToBag: 'Added to bag ✓',
+    addedToWish: 'Added to wishlist ♥',
+    removedFromWish: 'Removed from wishlist',
+    emptyBag: 'Your bag is empty',
+    emptyBagSub: 'Discover our latest pieces',
+    continueShopping: 'Continue Shopping',
+  },
+  ar: {
+    addedToBag: 'أُضيف إلى الحقيبة ✓',
+    addedToWish: 'أُضيف إلى المفضلة ♥',
+    removedFromWish: 'أُزيل من المفضلة',
+    emptyBag: 'حقيبتك فارغة',
+    emptyBagSub: 'اكتشف أحدث قطعنا',
+    continueShopping: 'متابعة التسوق',
+  }
+};
+
+function t(key){ return translations[currentLang][key] || key; }
+
+/* Product names bilingual */
+const productNames = {
+  1:  { en:'Silk Slip Dress',     ar:'فستان حريري' },
+  2:  { en:'Wool Blazer',         ar:'بليزر صوف' },
+  3:  { en:'Linen Shirt',         ar:'قميص كتان' },
+  4:  { en:'High-Rise Denim',     ar:'جينز عالي الخصر' },
+  5:  { en:'Knit Turtleneck',     ar:'كنزة بياقة عالية' },
+  6:  { en:'Pleated Midi Skirt',  ar:'تنورة ميدي مطوية' },
+  7:  { en:'Cashmere Cardigan',   ar:'كارديجان كشمير' },
+  9:  { en:'Cotton Play Dress',   ar:'فستان قطني للعب' },
+  10: { en:'Mini Knit Sweater',   ar:'كنزة صغيرة' },
+  11: { en:'Little Denim Jacket', ar:'جاكيت جينز صغير' },
+  12: { en:'Soft Linen Set',      ar:'طقم كتان ناعم' },
+  13: { en:'Leather Tote',        ar:'حقيبة جلدية' },
+  14: { en:'Gold Hoop Earrings',  ar:'أقراط ذهبية' },
+};
+
+/* Badge translations */
+function badgeText(badge){
+  if(!badge) return '';
+  if(badge === 'New')   return currentLang === 'ar' ? 'جديد' : 'New';
+  if(badge === '-20%')  return currentLang === 'ar' ? 'خصم ٢٠٪' : '-20%';
+  return badge;
+}
+
+/* Apply language across the page */
+function applyLanguage(lang){
+  currentLang = lang;
+  const html = document.documentElement;
+  html.lang = lang;
+  html.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  localStorage.setItem('malbosi_lang', lang);
+
+  // Toggle all data-en / data-ar texts
+  document.querySelectorAll('[data-en]').forEach(el => {
+    const val = el.getAttribute('data-' + lang);
+    if(val !== null) el.textContent = val;
+  });
+
+  // Placeholders
+  document.querySelectorAll('[data-placeholder-en]').forEach(el => {
+    const val = el.getAttribute('data-placeholder-' + lang);
+    if(val !== null) el.placeholder = val;
+  });
+
+  // Change toggle label
+  document.getElementById('langLabel').textContent = lang === 'en' ? 'AR' : 'EN';
+
+  // Re-render products so names update
+  renderProducts(currentFilter);
+  renderKids();
+  renderCarousel();
+  updateCartUI();
+}
+
+/* Language toggle */
+document.getElementById('langToggle').onclick = () => {
+  applyLanguage(currentLang === 'en' ? 'ar' : 'en');
+};
+
+/* ============================================
+   LOADER
+   ============================================ */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hide');
+  }, 1800);
+});
+
+/* ============================================
+   PRODUCT DATA
+   ============================================ */
+const products = [
+  { id:1, price:245, category:'women', badge:'New',
+    img:'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=800&q=80',
+    img2:'https://images.unsplash.com/photo-1566174053879-31528523f8ae?w=800&q=80',
+    colors:['#0A0A0A','#C8A96A','#E5DCC5'] },
+  { id:2, price:395, category:'women', badge:null,
+    img:'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=800&q=80',
+    img2:'https://images.unsplash.com/photo-1548624313-0396c75e4b1a?w=800&q=80',
+    colors:['#2A2A2A','#8B7355','#4A4A4A'] },
+  { id:3, price:135, category:'men', badge:null,
+    img:'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=800&q=80',
+    img2:'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=800&q=80',
+    colors:['#FAF9F6','#E5DCC5','#0A0A0A'] },
+  { id:4, price:175, category:'men', badge:'-20%',
+    img:'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=800&q=80',
+    img2:'https://images.unsplash.com/photo-1584370848010-d7fe6bc767ec?w=800&q=80',
+    colors:['#3B4A6B','#0A0A0A','#8B7355'] },
+  { id:5, price:165, category:'women', badge:null,
+    img:'https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=800&q=80',
+    img2:'https://images.unsplash.com/photo-1618354691373-d851c5c3a990?w=800&q=80',
+    colors:['#0A0A0A','#E5DCC5','#8B7355'] },
+  { id:6, price:185, category:'women', badge:'New',
+    img:'https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?w=800&q=80',
+    img2:'https://images.unsplash.com/photo-1551163943-3f6a855d1153?w=800&q=80',
+    colors:['#E5DCC5','#0A0A0A','#C8A96A'] },
+  { id:7, price:295, category:'men', badge:null,
+    img:'https://images.unsplash.com/photo-1434389677669-e08b4cac3105?w=800&q=80',
+    img2:'https://images.unsplash.com/photo-1516762689617-e1cffcef479d?w=800&q=80',
+    colors:['#E5DCC5','#8B7355','#0A0A0A'] },
+  { id:9,  price:58,  category:'kids', badge:'New',
+    img:'https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?w=800&q=80',
+    img2:'https://images.unsplash.com/photo-1503919545889-aef636e10ad4?w=800&q=80',
+    colors:['#E8CFC2','#A8B5A0','#C8A96A'] },
+  { id:10, price:62,  category:'kids', badge:null,
+    img:'https://images.unsplash.com/photo-1522771930-78848d9293e8?w=800&q=80',
+    img2:'https://images.unsplash.com/photo-1518831959646-742c3a14ebf7?w=800&q=80',
+    colors:['#E8CFC2','#A8B5A0','#0A0A0A'] },
+  { id:11, price:72,  category:'kids', badge:null,
+    img:'https://images.unsplash.com/photo-1471286174890-9c112ffca5b4?w=800&q=80',
+    img2:'https://images.unsplash.com/photo-1476234251651-f353703a034d?w=800&q=80',
+    colors:['#3B4A6B','#A8B5A0','#E8CFC2'] },
+  { id:12, price:68,  category:'kids', badge:'New',
+    img:'https://images.unsplash.com/photo-1596870230751-ebdfce98ec42?w=800&q=80',
+    img2:'https://images.unsplash.com/photo-1543854589-fdd1c94f3d0d?w=800&q=80',
+    colors:['#FAF9F6','#E8CFC2','#A8B5A0'] },
+  { id:13, price:320, category:'accessories', badge:null,
+    img:'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=800&q=80',
+    img2:'https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=800&q=80',
+    colors:['#0A0A0A','#8B7355','#C8A96A'] },
+  { id:14, price:85,  category:'accessories', badge:'New',
+    img:'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=800&q=80',
+    img2:'https://images.unsplash.com/photo-1630019852942-f89202989a59?w=800&q=80',
+    colors:['#C8A96A','#FAF9F6'] },
+];
+
+function pName(id){ return productNames[id]?.[currentLang] || ''; }
+
+/* ============================================
+   RENDER PRODUCTS
+   ============================================ */
+const grid = document.getElementById('productGrid');
+let currentFilter = 'all';
+
+function renderProducts(filter = 'all') {
+  currentFilter = filter;
+  const list = filter === 'all' ? products : products.filter(p => p.category === filter);
+  grid.innerHTML = list.map(p => `
+    <div class="product-card group reveal tilt-card">
+      <div class="relative aspect-[3/4] overflow-hidden bg-ink/5 mb-4">
+        <img src="${p.img}" alt="${pName(p.id)}" loading="lazy" class="product-img img-primary absolute inset-0 w-full h-full object-cover" />
+        <img src="${p.img2}" alt="${pName(p.id)}" loading="lazy" class="product-img img-secondary absolute inset-0 w-full h-full object-cover" />
+        ${p.badge ? `<span class="absolute top-3 left-3 bg-ink text-bone text-[10px] tracking-[0.2em] uppercase px-3 py-1.5">${badgeText(p.badge)}</span>` : ''}
+        <button onclick="toggleWish(${p.id})" aria-label="Wishlist" class="absolute top-3 right-3 w-9 h-9 bg-bone/90 backdrop-blur rounded-full flex items-center justify-center hover:bg-gold transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"/></svg>
+        </button>
+        <button onclick="addToCart(${p.id})" class="absolute bottom-0 left-0 right-0 bg-ink/95 text-bone text-[11px] tracking-[0.2em] uppercase py-3.5 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+          ${currentLang === 'ar' ? 'أضف إلى الحقيبة' : 'Add to Bag'}
+        </button>
+      </div>
+      <h3 class="font-serif text-lg mb-1">${pName(p.id)}</h3>
+      <div class="flex items-center justify-between">
+        <p class="text-sm text-muted">$${p.price}</p>
+        <div class="flex gap-1.5">${p.colors.map(c => `<span class="w-3 h-3 rounded-full border border-ink/20" style="background:${c}"></span>`).join('')}</div>
+      </div>
+    </div>
+  `).join('');
+  observeReveal();
+}
+
+/* ============================================
+   KIDS GRID (rendered separately)
+   ============================================ */
+function renderKids(){
+  const kidsGrid = document.getElementById('kidsGrid');
+  const kids = products.filter(p => p.category === 'kids');
+  kidsGrid.innerHTML = kids.map(p => `
+    <div class="product-card group reveal tilt-card">
+      <div class="relative aspect-[3/4] overflow-hidden bg-ink/5 mb-4">
+        <img src="${p.img}" alt="${pName(p.id)}" loading="lazy" class="product-img img-primary absolute inset-0 w-full h-full object-cover" />
+        <img src="${p.img2}" alt="${pName(p.id)}" loading="lazy" class="product-img img-secondary absolute inset-0 w-full h-full object-cover" />
+        ${p.badge ? `<span class="absolute top-3 left-3 bg-gold text-ink text-[10px] tracking-[0.2em] uppercase px-3 py-1.5">${badgeText(p.badge)}</span>` : ''}
+        <button onclick="addToCart(${p.id})" class="absolute bottom-0 left-0 right-0 bg-ink/95 text-bone text-[11px] tracking-[0.2em] uppercase py-3.5 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+          ${currentLang === 'ar' ? 'أضف إلى الحقيبة' : 'Add to Bag'}
+        </button>
+      </div>
+      <h3 class="font-serif text-lg mb-1">${pName(p.id)}</h3>
+      <p class="text-sm text-muted">$${p.price}</p>
+    </div>
+  `).join('');
+  observeReveal();
+}
+
+/* ============================================
+   FILTERS
+   ============================================ */
+document.querySelectorAll('.filter-pill').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-pill').forEach(b => {
+      b.classList.remove('active','bg-ink','text-bone','border-ink');
+      b.classList.add('border-ink/20');
+    });
+    btn.classList.add('active','bg-ink','text-bone','border-ink');
+    btn.classList.remove('border-ink/20');
+    renderProducts(btn.dataset.filter);
+  });
+});
+
+/* ============================================
+   CAROUSEL
+   ============================================ */
+function renderCarousel(){
+  const carousel = document.getElementById('carousel');
+  carousel.innerHTML = products.slice(0,6).map(p => `
+    <div class="snap-start shrink-0 w-[75%] sm:w-[45%] md:w-[32%] lg:w-[24%] group">
+      <div class="relative aspect-[3/4] overflow-hidden bg-ink/5 mb-4">
+        <img src="${p.img}" alt="${pName(p.id)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+        <button onclick="addToCart(${p.id})" class="absolute bottom-0 left-0 right-0 bg-ink/95 text-bone text-[11px] tracking-[0.2em] uppercase py-3 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+          ${currentLang === 'ar' ? 'أضف إلى الحقيبة' : 'Add to Bag'}
+        </button>
+      </div>
+      <h3 class="font-serif text-lg mb-1">${pName(p.id)}</h3>
+      <p class="text-sm text-muted">$${p.price}</p>
+    </div>
+  `).join('');
+}
+document.getElementById('carouselPrev').onclick = () => document.getElementById('carousel').scrollBy({left: -document.getElementById('carousel').clientWidth * 0.8, behavior:'smooth'});
+document.getElementById('carouselNext').onclick = () => document.getElementById('carousel').scrollBy({left:  document.getElementById('carousel').clientWidth * 0.8, behavior:'smooth'});
+
+/* ============================================
+   CART
+   ============================================ */
+let cart = JSON.parse(localStorage.getItem('malbosi_cart') || '[]');
+let wish = JSON.parse(localStorage.getItem('malbosi_wish') || '[]');
+
+function saveCart(){ localStorage.setItem('malbosi_cart', JSON.stringify(cart)); }
+function saveWish(){ localStorage.setItem('malbosi_wish', JSON.stringify(wish)); }
+
+function addToCart(id){
+  const p = products.find(x => x.id === id);
+  if(!p) return;
+  const existing = cart.find(x => x.id === id);
+  if(existing) existing.qty++;
+  else cart.push({...p, qty:1});
+  saveCart(); updateCartUI(); showToast(t('addedToBag'));
+}
+
+function removeFromCart(id){ cart = cart.filter(x => x.id !== id); saveCart(); updateCartUI(); }
+function changeQty(id, delta){
+  const item = cart.find(x => x.id === id);
+  if(!item) return;
+  item.qty += delta;
+  if(item.qty <= 0) cart = cart.filter(x => x.id !== id);
+  saveCart(); updateCartUI();
+}
+
+function updateCartUI(){
+  const count = cart.reduce((s,i) => s + i.qty, 0);
+  document.getElementById('cartCount').textContent = count;
+  document.getElementById('cartCountDrawer').textContent = count;
+
+  const itemsEl = document.getElementById('cartItems');
+  if(cart.length === 0){
+    itemsEl.innerHTML = `
+      <div class="text-center py-20">
+        <p class="font-serif text-xl mb-3">${t('emptyBag')}</p>
+        <p class="text-sm text-muted mb-6">${t('emptyBagSub')}</p>
+        <a href="#shop" onclick="closeCartDrawer()" class="inline-block text-[11px] tracking-[0.25em] uppercase border-b border-ink pb-1">${t('continueShopping')}</a>
+      </div>`;
+  } else {
+    itemsEl.innerHTML = cart.map(item => `
+      <div class="flex gap-4 py-4 border-b border-ink/10 last:border-0">
+        <img src="${item.img}" alt="${pName(item.id)}" class="w-20 h-24 object-cover" />
+        <div class="flex-1">
+          <div class="flex justify-between">
+            <div>
+              <h4 class="font-serif text-base">${pName(item.id)}</h4>
+              <p class="text-sm text-muted mt-0.5">$${item.price}</p>
+            </div>
+            <button onclick="removeFromCart(${item.id})" class="text-muted hover:text-ink h-fit">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18 18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div class="flex items-center gap-2 mt-3">
+            <button onclick="changeQty(${item.id},-1)" class="w-7 h-7 border border-ink/20 flex items-center justify-center hover:bg-ink hover:text-bone">−</button>
+            <span class="text-sm w-6 text-center">${item.qty}</span>
+            <button onclick="changeQty(${item.id},1)" class="w-7 h-7 border border-ink/20 flex items-center justify-center hover:bg-ink hover:text-bone">+</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  const subtotal = cart.reduce((s,i) => s + i.price * i.qty, 0);
+  document.getElementById('cartSubtotal').textContent = '$' + subtotal.toFixed(2);
+}
+
+function toggleWish(id){
+  const i = wish.indexOf(id);
+  if(i > -1) wish.splice(i,1); else wish.push(id);
+  saveWish();
+  document.getElementById('wishCount').textContent = wish.length;
+  showToast(wish.includes(id) ? t('addedToWish') : t('removedFromWish'));
+}
+
+/* ============================================
+   DRAWER / MENU / SEARCH
+   ============================================ */
+const drawer = document.getElementById('cartDrawer');
+const overlay = document.getElementById('cartOverlay');
+function openCartDrawer(){
+  drawer.classList.remove('translate-x-full');
+  drawer.classList.add('open');
+  overlay.classList.remove('opacity-0','pointer-events-none');
+  document.body.style.overflow = 'hidden';
+}
+function closeCartDrawer(){
+  drawer.classList.add('translate-x-full');
+  drawer.classList.remove('open');
+  overlay.classList.add('opacity-0','pointer-events-none');
+  document.body.style.overflow = '';
+}
+document.getElementById('cartBtn').onclick = openCartDrawer;
+document.getElementById('closeCart').onclick = closeCartDrawer;
+overlay.onclick = closeCartDrawer;
+
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.remove('opacity-0');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.add('opacity-0'), 2000);
+}
+
+const mobileMenu = document.getElementById('mobileMenu');
+document.getElementById('menuBtn').onclick = () => {
+  mobileMenu.classList.remove('translate-x-full');
+  document.body.style.overflow = 'hidden';
+};
+document.getElementById('closeMenu').onclick = () => {
+  mobileMenu.classList.add('translate-x-full');
+  document.body.style.overflow = '';
+};
+document.querySelectorAll('.mobile-link').forEach(l => l.onclick = () => {
+  mobileMenu.classList.add('translate-x-full');
+  document.body.style.overflow = '';
+});
+
+const searchOverlay = document.getElementById('searchOverlay');
+document.getElementById('searchBtn').onclick = () => {
+  searchOverlay.classList.remove('opacity-0','pointer-events-none');
+  document.body.style.overflow = 'hidden';
+};
+document.getElementById('closeSearch').onclick = () => {
+  searchOverlay.classList.add('opacity-0','pointer-events-none');
+  document.body.style.overflow = '';
+};
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape'){
+    searchOverlay.classList.add('opacity-0','pointer-events-none');
+    closeCartDrawer();
+    mobileMenu.classList.add('translate-x-full');
+    document.body.style.overflow = '';
+  }
+});
+
+document.getElementById('newsletterForm').onsubmit = e => {
+  e.preventDefault();
+  e.target.reset();
+  document.getElementById('newsletterMsg').classList.remove('hidden');
+};
+
+/* ============================================
+   NAVBAR / BACK TOP / PARALLAX
+   ============================================ */
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  if(window.scrollY > 20){
+    navbar.classList.add('shadow-sm','bg-bone/95');
+    navbar.classList.remove('bg-bone/80');
+  } else {
+    navbar.classList.remove('shadow-sm','bg-bone/95');
+    navbar.classList.add('bg-bone/80');
+  }
+  const backTop = document.getElementById('backTop');
+  if(window.scrollY > 400) backTop.classList.remove('opacity-0','pointer-events-none');
+  else backTop.classList.add('opacity-0','pointer-events-none');
+
+  const heroImg = document.getElementById('heroImg');
+  if(heroImg && window.scrollY < window.innerHeight){
+    heroImg.style.transform = `translateY(${window.scrollY * 0.15}px) scale(1.05)`;
+  }
+});
+document.getElementById('backTop').onclick = () => window.scrollTo({top:0, behavior:'smooth'});
+
+/* ============================================
+   REVEAL + COUNTERS
+   ============================================ */
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+  });
+}, { threshold: 0.12 });
+function observeReveal(){
+  document.querySelectorAll('.reveal:not(.in)').forEach(el => io.observe(el));
+}
+
+function animateCounters(){
+  document.querySelectorAll('.counter').forEach(el => {
+    const target = +el.dataset.target;
+    let n = 0;
+    const step = Math.max(1, Math.ceil(target / 50));
+    const t = setInterval(() => {
+      n += step;
+      if(n >= target){ n = target; clearInterval(t); }
+      el.textContent = n;
+    }, 30);
+  });
+}
+const counterObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if(e.isIntersecting){ animateCounters(); counterObserver.disconnect(); }
+  });
+}, { threshold: 0.4 });
+const statsSection = document.querySelector('#about');
+if(statsSection) counterObserver.observe(statsSection);
+
+/* ============================================
+   CUSTOM CURSOR
+   ============================================ */
+const dot = document.getElementById('cursorDot');
+const ring = document.getElementById('cursorRing');
+if(dot && ring && window.matchMedia('(hover:hover) and (pointer:fine)').matches){
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  window.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    dot.style.left = mx + 'px'; dot.style.top = my + 'px';
+  });
+  const loop = () => {
+    rx += (mx - rx) * 0.15; ry += (my - ry) * 0.15;
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    requestAnimationFrame(loop);
+  };
+  loop();
+  document.querySelectorAll('a, button, .product-card').forEach(el => {
+    el.addEventListener('mouseenter', () => ring.classList.add('hover'));
+    el.addEventListener('mouseleave', () => ring.classList.remove('hover'));
+  });
+}
+
+/* ============================================
+   INIT
+   ============================================ */
+applyLanguage(currentLang);
+updateCartUI();
+document.getElementById('wishCount').textContent = wish.length;
+observeReveal();
+</script>
+
+</body>
+</html>
